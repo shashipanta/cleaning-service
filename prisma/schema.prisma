@@ -1,0 +1,125 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String   @id @default(uuid())   @map("id")
+  email           String   @unique                @map("email")
+  password        String?                         @map("password")
+  role            Role     @default(CLIENT)       @map("role")
+  provider        AuthProvider                    @map("provider")
+  providerId      String?                         @map("provider_id")
+
+
+  // Audit fields
+  createdAt      DateTime @default(now())    @map("created_at")
+  createdBy      String?                     @map("created_by")
+
+  lastModifiedAt DateTime @updatedAt         @map("last_modified_at")
+  lastModifiedBy String?                     @map("last_modified_by")
+  status         Status   @default(ACTIVE)   @map("status")
+
+  profile         UserProfile?
+  refreshTokens   RefreshToken[]
+  sessions        Session[]
+
+  // custom naming
+  @@map("users")
+}
+
+
+model UserProfile {
+  userId    String @id    @map("user_id")
+  firstName String?       @map("first_name")
+  lastName  String?       @map("last_name")
+  avatarUrl String?       @map("avatar_url")
+  user      User   @relation(fields: [userId], references: [id])
+
+  // No auditing fields as its parent holds everything derive from there
+
+  // table custom name
+  @@map("user_profiles")
+}
+
+model Session {
+  id         String   @id @default(uuid())     @map("id")
+  userId     String                            @map("user_id")
+
+  ipAddress  String?                           @map("ip_address")
+  userAgent  String?                           @map("user_agent")
+  deviceName String?                           @map("device_name")
+  lastUsedAt DateTime  @default(now())         @map("last_used_at")
+  revoked    Boolean   @default(false)         @map("revoked")
+
+  user       User     @relation(fields: [userId], references: [id])
+
+  tokens     RefreshToken[]
+
+  // Audit fields
+  createdAt      DateTime @default(now())    @map("created_at")
+  createdBy      String?                     @map("created_by")
+
+  lastModifiedAt DateTime @updatedAt         @map("last_modified_at")
+  lastModifiedBy String?                     @map("last_modified_by")
+
+  status         Status   @default(ACTIVE)   @map("status")
+
+  // table name custom mapping
+  @@map("sessions")
+}
+
+model RefreshToken {_
+  id         String   @id @default(uuid())     @map("id")
+
+  tokenHash  String                            @map("token_hash")
+  sessionId  String                            @map("session_id")
+  userId     String                            @map("user_id")
+
+  expiresAt  DateTime                          @map("expires_at")
+  revoked    Boolean   @default(false)         @map("revoked")
+
+  user       User     @relation(fields: [userId], references: [id])
+  session    Session  @relation(fields: [sessionId], references: [id])
+
+  // Audit fields
+  createdAt      DateTime @default(now())    @map("created_at")
+  createdBy      String?                     @map("created_by")
+
+  lastModifiedAt DateTime @updatedAt         @map("last_modified_at")
+  lastModifiedBy String?                     @map("last_modified_by")
+
+  status         Status   @default(ACTIVE)   @map("status")
+
+  // table name custom mapping
+  @@map("refresh_tokens")
+
+}
+
+enum Role {
+  SYSTEM
+  ADMIN
+  CLEANER
+  CLIENT
+}
+
+enum Status {
+  ACTIVE
+  INACTIVE
+}
+
+enum AuthProvider {
+  LOCAL
+  GOOGLE
+}
