@@ -62,3 +62,6 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 # env files
 .env.*
+
+# keys
+jwt/jwt-private.pem
