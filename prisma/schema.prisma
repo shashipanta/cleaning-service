@@ -31,6 +31,10 @@ model User {
   lastModifiedBy String?                     @map("last_modified_by")
   status         Status   @default(ACTIVE)   @map("status")
 
+  // Soft delete fields
+  deletedAt      DateTime?
+  deletedBy      String?
+
   profile         UserProfile?
   refreshTokens   RefreshToken[]
   sessions        Session[]
@@ -63,6 +67,11 @@ model Session {
   lastUsedAt DateTime  @default(now())         @map("last_used_at")
   revoked    Boolean   @default(false)         @map("revoked")
 
+  // for session hijack detection
+  lastIpAddress  String?                        @map("last_ip_address")
+  lastUserAgent  String?                        @map("last_user_agent")
+  suspicious     Boolean   @default(false)      @map("suspicious")
+
   user       User     @relation(fields: [userId], references: [id])
 
   tokens     RefreshToken[]
@@ -75,6 +84,10 @@ model Session {
   lastModifiedBy String?                     @map("last_modified_by")
 
   status         Status   @default(ACTIVE)   @map("status")
+
+  // Soft delete fields
+  deletedAt      DateTime?
+  deletedBy      String?
 
   // table name custom mapping
   @@map("sessions")
@@ -102,6 +115,10 @@ model RefreshToken {_
 
   status         Status   @default(ACTIVE)   @map("status")
 
+  // Soft delete fields
+  deletedAt      DateTime?
+  deletedBy      String?
+
   // table name custom mapping
   @@map("refresh_tokens")
 
@@ -117,6 +134,8 @@ enum Role {
 enum Status {
   ACTIVE
   INACTIVE
+  REVOKED
+  EXPIRED
 }
 
 enum AuthProvider {

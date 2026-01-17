@@ -3,14 +3,14 @@ import { PrismaPg } from '@prisma/adapter-pg';
 
 
 export function createPrismaAdapter() {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.APP_DATABASE_URL;
 
   console.log('Pool options:', {
-    connectionString: process.env.DATABASE_URL,
+    connectionString: process.env.APP_DATABASE_URL,
   });
 
   if (!connectionString) {
-    throw new Error('DATABASE_URL environment variable is not set.');
+    throw new Error('APP_DATABASE_URL environment variable is not set.');
   }
 
   const pool = new Pool({ connectionString });
